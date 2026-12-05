@@ -1,0 +1,70 @@
+{
+  "title": "Evaluation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evaluation_id",
+    "case_id",
+    "input_manifest_hash",
+    "rule_id",
+    "rule_version",
+    "applicability_id",
+    "engine_version",
+    "execution_status",
+    "started_at",
+    "completed_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "otc-1.0"
+    },
+    "evaluation_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "case_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "input_manifest_hash": {
+      "$ref": "common.schema.json#/$defs/hash"
+    },
+    "rule_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "rule_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "applicability_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "execution_status": {
+      "enum": [
+        "COMPLETED",
+        "FAILED",
+        "BLOCKED",
+        "CANCELLED"
+      ]
+    },
+    "calculation_results": {
+      "type": "object"
+    },
+    "blocking_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "started_at": {
+      "$ref": "common.schema.json#/$defs/dt"
+    },
+    "completed_at": {
+      "$ref": "common.schema.json#/$defs/dt"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentradecommons.org/schemas/evaluation-1.0.json"
+}

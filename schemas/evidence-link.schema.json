@@ -1,0 +1,75 @@
+{
+  "title": "EvidenceLink",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "link_id",
+    "case_id",
+    "claim_id",
+    "evidence_id",
+    "relation",
+    "sufficiency_status",
+    "rationale",
+    "assessor_type",
+    "created_at",
+    "version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "otc-1.0"
+    },
+    "link_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "case_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "evidence_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "relation": {
+      "enum": [
+        "SUPPORTS",
+        "CONTRADICTS",
+        "NEITHER",
+        "QUALIFIES",
+        "LIMITS"
+      ]
+    },
+    "sufficiency_status": {
+      "enum": [
+        "NOT_ASSESSED",
+        "SUFFICIENT",
+        "INSUFFICIENT",
+        "CONTRADICTORY",
+        "UNRESOLVED",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assessor_type": {
+      "enum": [
+        "RULE_ENGINE",
+        "HUMAN_EXPERT",
+        "VALIDATED_POLICY",
+        "UNASSESSED"
+      ]
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/dt"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentradecommons.org/schemas/evidence-link-1.0.json"
+}

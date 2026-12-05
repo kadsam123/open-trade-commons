@@ -1,0 +1,82 @@
+{
+  "title": "Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "decision_id",
+    "case_id",
+    "evaluation_id",
+    "state",
+    "scope",
+    "satisfied_conditions",
+    "failed_conditions",
+    "unresolved_conditions",
+    "blocking_reasons",
+    "human_review_required",
+    "created_at",
+    "version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "otc-1.0"
+    },
+    "decision_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "case_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "evaluation_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "state": {
+      "enum": [
+        "CONFORME",
+        "NON_CONFORME",
+        "INDETERMINE",
+        "NON_EVALUE"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "satisfied_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "failed_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unresolved_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "blocking_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "human_review_required": {
+      "type": "boolean"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/dt"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentradecommons.org/schemas/decision-1.0.json"
+}

@@ -1,0 +1,112 @@
+openapi: 3.1.0
+info:
+  title: Open Trade Commons API
+  version: 1.0.0-draft
+  description: Draft interface surface for OTVB.
+servers:
+  - url: https://api.example.invalid/v1
+paths:
+  /claims:
+    post:
+      operationId: createClaim
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: './schemas/claim.schema.json'}
+      responses:
+        '201': {description: Claim created}
+        '409': {description: Idempotency conflict}
+        '422': {description: Contract validation failed}
+  /evidence:
+    post:
+      operationId: registerEvidence
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: './schemas/evidence.schema.json'}
+      responses:
+        '201': {description: Evidence registered}
+        '422': {description: Contract validation failed}
+  /evidence-links:
+    post:
+      operationId: linkEvidenceToClaim
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: './schemas/evidence-link.schema.json'}
+      responses:
+        '201': {description: Evidence relation created}
+        '422': {description: Contract validation failed}
+  /rules/{rule_id}/versions:
+    post:
+      operationId: registerRuleVersion
+      parameters:
+        - in: path
+          name: rule_id
+          required: true
+          schema: {type: string}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: './schemas/rule-version.schema.json'}
+      responses:
+        '201': {description: Immutable rule version created}
+        '409': {description: Version conflict}
+        '422': {description: Rule invalid}
+  /applicability-checks:
+    post:
+      operationId: checkApplicability
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: './schemas/applicability.schema.json'}
+      responses:
+        '201': {description: Applicability result recorded}
+        '422': {description: Invalid applicability request}
+  /evaluations:
+    post:
+      operationId: evaluateRule
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: './schemas/evaluation.schema.json'}
+      responses:
+        '201': {description: Evaluation recorded}
+        '422': {description: Evaluation invalid or blocked}
+  /decisions:
+    post:
+      operationId: produceDecision
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: './schemas/decision.schema.json'}
+      responses:
+        '201': {description: Decision recorded}
+        '422': {description: Decision guardrail failed}
+  /metric-runs:
+    post:
+      operationId: computeMetrics
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      responses:
+        '201': {description: Metrics computed}
+components:
+  parameters:
+    IdempotencyKey:
+      in: header
+      name: Idempotency-Key
+      required: true
+      schema: {type: string, minLength: 16, maxLength: 200}

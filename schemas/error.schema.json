@@ -1,0 +1,44 @@
+{
+  "title": "Error",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "error_code",
+    "component",
+    "message",
+    "retryable",
+    "occurred_at",
+    "correlation_id"
+  ],
+  "properties": {
+    "error_code": {
+      "type": "string"
+    },
+    "component": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "occurred_at": {
+      "$ref": "common.schema.json#/$defs/dt"
+    },
+    "correlation_id": {
+      "type": "string"
+    },
+    "entity_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "details": {
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentradecommons.org/schemas/error-1.0.json"
+}

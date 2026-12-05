@@ -1,0 +1,71 @@
+{
+  "title": "ApplicabilityResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "applicability_id",
+    "case_id",
+    "rule_id",
+    "rule_version",
+    "export_country",
+    "import_country",
+    "transaction_date",
+    "result",
+    "blocking_reasons",
+    "checker_version",
+    "checked_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "otc-1.0"
+    },
+    "applicability_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "case_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "rule_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "rule_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "export_country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "import_country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "transaction_date": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "result": {
+      "enum": [
+        "APPLICABLE",
+        "NOT_APPLICABLE",
+        "UNCONFIRMED",
+        "NOT_EVALUABLE",
+        "LEGAL_CONFLICT"
+      ]
+    },
+    "blocking_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "checker_version": {
+      "type": "string"
+    },
+    "checked_at": {
+      "$ref": "common.schema.json#/$defs/dt"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentradecommons.org/schemas/applicability-1.0.json"
+}

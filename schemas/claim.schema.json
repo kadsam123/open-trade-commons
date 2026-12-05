@@ -1,0 +1,113 @@
+{
+  "title": "Claim",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "claim_id",
+    "case_id",
+    "statement",
+    "origin_method",
+    "information_status",
+    "decision_relevance",
+    "created_at",
+    "version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "otc-1.0"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "case_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_type": {
+      "type": "string"
+    },
+    "value": {},
+    "origin_method": {
+      "enum": [
+        "HUMAN_INPUT",
+        "DOCUMENT_EXTRACTION",
+        "MODEL_INFERENCE",
+        "DETERMINISTIC_DERIVATION",
+        "EXTERNAL_IMPORT"
+      ]
+    },
+    "information_status": {
+      "enum": [
+        "PRESENT",
+        "EXTRACTED",
+        "INFERRED",
+        "ESTIMATED",
+        "CONFIRMED",
+        "NOT_FOUND_AFTER_SEARCH",
+        "NOT_SEARCHED",
+        "INACCESSIBLE",
+        "CONTRADICTORY",
+        "NOT_PROVIDED",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "decision_relevance": {
+      "enum": [
+        "DETERMINANT",
+        "POTENTIALLY_DETERMINANT",
+        "SUPPORTING",
+        "NON_DETERMINANT",
+        "NOT_ASSESSED"
+      ]
+    },
+    "source_locations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "document_id"
+        ],
+        "properties": {
+          "document_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "page": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "locator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "extraction_confidence": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/dt"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentradecommons.org/schemas/claim-1.0.json"
+}
