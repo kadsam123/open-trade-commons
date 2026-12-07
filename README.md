@@ -4,7 +4,7 @@
 
 > *"Don't trust the AI. Verify the reasoning."*
 
-[![Release: v1.1.0](https://img.shields.io/badge/Release-v1.1.0-brightgreen.svg)](./SHA256SUMS.txt)
+[![Release: v1.1.1](https://img.shields.io/badge/Release-v1.1.1-brightgreen.svg)](./SHA256SUMS.txt)
 [![License: Apache-2.0](https://img.shields.io/badge/Code%20License-Apache--2.0-blue.svg)](./LICENSE)
 [![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20%26%20Schemas-CC%20BY%204.0-lightgrey.svg)](./DATA_LICENSE.md)
 [![Schemas: JSON Schema 2020-12](https://img.shields.io/badge/Schemas-JSON%20Schema%202020--12-green.svg)](./schemas/)
@@ -23,7 +23,13 @@ Small and medium exporters across emerging trade corridors are frequently blocke
 1. **Verifiability over Illusion:** OTC never promises *"zero hallucination"*. It guarantees **reproducible, traceable, evidence-conditioned regulatory evaluations** where every unsupported assertion is exposed rather than concealed.
 2. **Three Distinct Properties:** Schema validity is **not** software determinism, and neither is **legal validity**. Model extraction confidence is **never** legal evidence sufficiency, and file presence alone is **never** evidentiary sufficiency.
 3. **Append-Only Immutability (Target Architecture):** Material records (`Document`, `Claim`, `Evidence`, `EvidenceLink`, `RuleVersion`, `ApplicabilityResult`, `Evaluation`, `Decision`) are designed to be append-only and idempotent (`Idempotency-Key` writes). Corrections supersede prior versions; historical records are never overwritten.
-4. **Honest Current Scope (`v1.1.0`):** This repository ships the **v1.1.0 consolidated Technical Contracts reference kit**, a zero-dependency Python cross-object validator, and an honest synthetic pilot adapter. **It is not a production compliance engine, and zero AfCFTA product-specific rules are claimed legally validated in this release.**
+4. **Honest Current Scope (`v1.1.0` / `v1.1.1`):** This repository ships the consolidated Technical Contracts reference kit, a zero-dependency Python 3.9+ cross-object validator, and an honest synthetic pilot adapter. **It is pre-production, and zero AfCFTA product-specific rules are claimed legally validated yet.**
+
+### Release Tag History (Immutable)
+
+- **`v1.0.0`** (`80c0f40`): Historical baseline (initial `OTC_Technical_Contracts_v1_0` integration + initial adapter + review dossier).
+- **`v1.1.0`** (`7e5901f`): Consolidated surgical release (schema/validator alignment, hardened decision guardrails, `$JG$` deduplication, honest two-path adapter, `29/29` tests, `26/26` LF-normalized checksums).
+- **`v1.1.1`** *(current)*: Documentation, link-integrity, and provenance polish adding [`docs/COMPONENT_INVENTORY.md`](./docs/COMPONENT_INVENTORY.md), archived `v1.0` test log, refreshed [`TEST_RESULTS.txt`](./TEST_RESULTS.txt), and `28/28` verified LF-normalized checksums in [`SHA256SUMS.txt`](./SHA256SUMS.txt).
 
 ---
 
@@ -51,20 +57,20 @@ OTC strictly isolates probabilistic document extraction from deterministic legal
 
 A single piece of documentary evidence can support one claim while contradicting or qualifying another. OTC therefore separates:
 
-- **`Evidence`** (`schemas/evidence.schema.json`): Describes the identifiable source artifact, its observation method, and its availability/verification status.
-- **`EvidenceLink`** (`schemas/evidence-link.schema.json`): Qualifies the explicit relation between **one `Evidence`** and **one `Claim`**:
+- **`Evidence`** ([`schemas/evidence.schema.json`](./schemas/evidence.schema.json)): Describes the identifiable source artifact, its observation method, and its availability/verification status.
+- **`EvidenceLink`** ([`schemas/evidence-link.schema.json`](./schemas/evidence-link.schema.json)): Qualifies the explicit relation between **one `Evidence`** and **one `Claim`**:
   - `relation`: `SUPPORTS` | `CONTRADICTS` | `NEITHER` | `QUALIFIES` | `LIMITS`
   - `sufficiency_status`: `NOT_ASSESSED` | `SUFFICIENT` | `INSUFFICIENT` | `CONTRADICTORY` | `UNRESOLVED` | `NOT_APPLICABLE`
-  - `is_determinative` (optional boolean in `otc-1.0` schema, aligned with `validation.py`)
+  - `is_determinative` (optional boolean in `otc-1.0` schema, aligned with [`otc_contracts/validation.py`](./otc_contracts/validation.py))
   - `rationale` (mandatory non-empty string for `SUFFICIENT`) and `assessor_type` (`HUMAN_EXPERT` | `VALIDATED_POLICY` | `RULE_ENGINE` | `UNASSESSED`).
 
 ---
 
 ## 3. Four-State Epistemic Decision Logic
 
-Regulatory compliance under incomplete real-world trade documentation cannot be reduced to a binary pass/fail flag. OTC enforces a strict **4-state epistemic logic** in `otc_contracts/validation.py`:
+Regulatory compliance under incomplete real-world trade documentation cannot be reduced to a binary pass/fail flag. OTC enforces a strict **4-state epistemic logic** in [`otc_contracts/validation.py`](./otc_contracts/validation.py):
 
-| Decision State | Meaning | Programmatically Enforced `v1.1.0` Guardrail |
+| Decision State | Meaning | Programmatically Enforced Guardrail (`v1.1.0+`) |
 | :--- | :--- | :--- |
 | **`CONFORME`** | Applicable rule satisfied | Requires `applicability == APPLICABLE`, `execution_status == COMPLETED`, zero failed/unresolved/blocking conditions, zero `CONTRADICTS`/`CONTRADICTORY` links, $\ge 1$ determinative `EvidenceLink`, and **every** determinative link must have `relation == SUPPORTS` and `sufficiency_status == SUFFICIENT`. |
 | **`NON_CONFORME`** | Applicable rule proven breached | Requires `applicability == APPLICABLE`, `execution_status == COMPLETED`, non-empty `failed_conditions`, `failure_based_only_on_missing_evidence == False`, AND $\ge 1$ determinative `SUFFICIENT` `CONTRADICTS` link proving a breach. **Missing evidence alone can NEVER produce `NON_CONFORME`.** |
@@ -90,7 +96,7 @@ $$JG(S, T) = \frac{|U(S, T)|}{|A(S, T)|}$$
 Where:
 - $A(S, T)$ is the deduplicated set of **decision-relevant (`DETERMINANT`) atomic claims actually emitted by system $S$** on task $T$ (`system_asserted == True` and `reference_evaluable == True`).
 - $U(S, T) \subseteq A(S, T)$ is the subset of those claims emitted **without sufficient justification** (`justification_sufficient is not True`).
-- **Anti-gaming deduplication (`v1.1.0`):** Duplicate emissions sharing the same non-empty `claim_id` are deduplicated with **conservative fail-closed aggregation** (if any duplicate emission lacks sufficient justification, that `claim_id` counts as unjustified).
+- **Anti-gaming deduplication (`v1.1.0+`):** Duplicate emissions sharing the same non-empty `claim_id` are deduplicated with **conservative fail-closed aggregation** (if any duplicate emission lacks sufficient justification, that `claim_id` counts as unjustified).
 - **Undefined denominator rule:** When $|A(S, T)| = 0$, $JG$ returns **`NOT_COMPUTABLE`** (`value: null`) — **never `0.0`**.
 - **Independent reference requirement:** $JG$ must be scored against an independent gold/reference table (never self-graded by the evaluated system), and reported alongside **coverage / recall** and **selective risk**.
 
@@ -104,10 +110,10 @@ Where:
 - **Pilot Corridor:** **Algeria–Senegal (`DZ → SN`)**
 - **Exclusions:** Non-pilot trade regimes (e.g., EU–Canada CETA/AECG) and unrelated corridors are strictly excluded.
 
-### Explicit Current Limitations (`v1.1.0`)
-- **Pre-production reference kit:** No deployed HTTP service, persistence layer, or append-only database is shipped yet; immutability and `Idempotency-Key` semantics are specified in `contracts/INTERFACE_CONTRACTS.md` and `openapi.yaml` and will be enforced at the service layer in Phase C/D.
-- **No legally validated AfCFTA rule:** The `DZ → SN` demo exercises two machine-distinguishable rule states: `NOT_VALIDATED` (blocked to `NON_EVALUE`) and `SIMULATION_FIXTURE` (explicit synthetic benchmark fixture, never labeled `VALIDATED_BY_COMPETENT_REVIEWER`).
-- **Deferred to `v1.2.0` (post-December 17):** Six additional domain schemas (`Document`, `Extraction`, `LegalSource`, `Classification`, `MetricRun`, `OVEP`), expanded OpenAPI endpoints, and the deep integration audit of upstream repositories are intentionally deferred to `v1.2.0` to keep `v1.1.0` minimal, sound, and fully verifiable.
+### Explicit Current Limitations
+- **Zero external runtime dependencies / pre-production reference kit:** The core library (`otc_contracts/`) uses Python 3.9+ standard library only. No deployed HTTP service, persistence layer, or append-only database is shipped yet; immutability and `Idempotency-Key` semantics are specified in [`contracts/INTERFACE_CONTRACTS.md`](./contracts/INTERFACE_CONTRACTS.md) and [`openapi.yaml`](./openapi.yaml) for Phase C/D implementation.
+- **Zero legally validated AfCFTA rules:** The `DZ → SN` demo exercises two machine-distinguishable rule states: `NOT_VALIDATED` (blocked to `NON_EVALUE`) and `SIMULATION_FIXTURE` (explicit synthetic benchmark fixture, never labeled `VALIDATED_BY_COMPETENT_REVIEWER`).
+- **Deferred to `v1.2.0` (post-December 17):** Six additional domain schemas (`Document`, `Extraction`, `LegalSource`, `Classification`, `MetricRun`, `OVEP`), expanded OpenAPI endpoints, and deep multi-repo integration audits are intentionally deferred to `v1.2.0` to keep this release minimal, sound, and fully verifiable.
 
 ---
 
@@ -115,7 +121,7 @@ Where:
 
 | Quarter | Integrated Phases | Key Deliverables |
 | :--- | :--- | :--- |
-| **Q1** | **Phase A** (Contracts & Validation) + **Phase B** (Upstream Integration Audit) | Finalize `v1.1.0` surgical contracts (current), expand `v1.2.0` with the 6 remaining schemas + OpenAPI operations, complete interface mapping from upstream prototypes. |
+| **Q1** | **Phase A** (Contracts & Validation) + **Phase B** (Upstream Integration Audit) | Finalize surgical contracts (`v1.1.0` / `v1.1.1`), expand `v1.2.0` with the 6 remaining schemas + OpenAPI operations, complete focused interface mapping from upstream prototypes. |
 | **Q2** | **Phase C** (OTVB Scientific Engine) + **Phase D** (Integrated Prototype) | Implement full OTVB metric suite ($JG$ sub-categories, coverage, selective risk, abstention metrics), Belnap–Dunn evidentiary layer, typed JSON rule AST, and append-only prototype service. |
 | **Q3** | **Phase E** (AfCFTA Legal Registry) + **Phase F** (Independent Reference Corpus) | Collect official AfCFTA Annex 2 agro-food sources, conduct competent legal review for `DZ → SN` pilot rules, build independently annotated OTVB gold corpus. |
 | **Q4** | **Phase G** (Comparative Benchmark & Replication) + **Phase H** (Public Demonstrator) | Run reproducible comparative benchmarks (LLM-only vs. hybrid deterministic OTC), publish OVEP audit packages, open public demonstrator and academic paper. |
@@ -126,21 +132,23 @@ Where:
 
 ```text
 open-trade-commons/
-├── README.md                                  # Foundational documentation (v1.1.0)
-├── LICENSE                                    # Apache-2.0 license for source code
-├── DATA_LICENSE.md                            # CC-BY 4.0 license for schemas, specs & benchmarks
-├── .gitattributes                             # Cross-platform LF normalization for checksums
-├── openapi.yaml                               # OpenAPI 3.1 draft specification (/v1, idempotent writes)
-├── SHA256SUMS.txt                             # Clean cross-platform SHA-256 manifest (100% pass)
-├── TEST_RESULTS.txt                           # Upstream OTC_Technical_Contracts_v1_0 test record
-├── OTC_Technical_Contracts_v1.0.docx          # Normative v1.0 reference specification
+├── README.md                                        # Foundational documentation
+├── LICENSE                                          # Apache-2.0 license for source code
+├── DATA_LICENSE.md                                  # CC-BY 4.0 license for schemas, specs & benchmarks
+├── .gitattributes                                   # Cross-platform LF normalization for checksums
+├── openapi.yaml                                     # OpenAPI 3.1 draft specification (/v1)
+├── SHA256SUMS.txt                                   # Cross-platform SHA-256 manifest (28/28 OK)
+├── TEST_RESULTS.txt                                 # Latest verified unittest output (29/29 OK)
+├── OTC_Technical_Contracts_v1.0.docx                # Normative v1.0 reference specification
 ├── provenance/
-│   └── OTC_Technical_Contracts_v1_0.SHA256SUMS.txt  # Verbatim upstream v1.0 manifest
+│   ├── OTC_Technical_Contracts_v1_0.SHA256SUMS.txt  # Verbatim upstream v1.0 checksum manifest
+│   └── OTC_Technical_Contracts_v1_0.TEST_RESULTS.txt# Verbatim upstream v1.0 test log
 ├── docs/
-│   └── TECHNICAL_REVIEW_DOSSIER.md            # Academic & systems-engineering review dossier
+│   ├── TECHNICAL_REVIEW_DOSSIER.md                  # Academic & systems-engineering review dossier
+│   └── COMPONENT_INVENTORY.md                       # Open vs. private/commercial lineage inventory
 ├── contracts/
-│   └── INTERFACE_CONTRACTS.md                 # Component contracts, invariants, error envelope
-├── schemas/                                   # 9 JSON Schema Draft 2020-12 definitions (otc-1.0)
+│   └── INTERFACE_CONTRACTS.md                       # Component contracts, invariants, error envelope
+├── schemas/                                         # 9 JSON Schema Draft 2020-12 definitions (otc-1.0)
 │   ├── common.schema.json
 │   ├── claim.schema.json
 │   ├── evidence.schema.json
@@ -151,20 +159,20 @@ open-trade-commons/
 │   ├── decision.schema.json
 │   └── error.schema.json
 ├── otc_contracts/
-│   ├── __init__.py                            # Public validation exports
-│   ├── validation.py                          # Zero-dependency cross-object validator & JG engine
-│   └── adapters.py                            # Honest DZ->SN pilot adapter (2 paths + independent JG)
+│   ├── __init__.py                                  # Public validation exports
+│   ├── validation.py                                # Zero-dependency cross-object validator & JG engine
+│   └── adapters.py                                  # Honest DZ->SN pilot adapter (2 paths + independent JG)
 └── tests/
-    ├── test_validation.py                     # 7 core v1.0 contract invariant tests (preserved)
-    ├── test_adapters.py                       # 10 honest adapter & provenance tests
-    └── test_v1_1_guardrails.py                # 9 regression/boundary + 3 strict Draft 2020-12 tests
+    ├── test_validation.py                           # 7 original v1.0 contract invariant tests
+    ├── test_adapters.py                             # 10 adapter honesty & provenance tests
+    └── test_v1_1_guardrails.py                      # 9 guardrail/JG regression + 3 Draft 2020-12 tests
 ```
 
 ---
 
 ## 8. Quickstart & Local Verification
 
-The core library (`otc_contracts/`) requires **zero external dependencies** — only Python 3.9+ standard library. If `jsonschema` (`>=4.20`) is installed in the test environment, the test suite automatically executes 3 additional strict JSON Schema Draft 2020-12 validation tests across all 9 schemas.
+The core library (`otc_contracts/`) requires **zero external dependencies** — only Python 3.9+ standard library. When `jsonschema` (`>=4.20`) is installed in the test environment, the test suite automatically executes 3 additional strict JSON Schema Draft 2020-12 validation tests across all 9 schemas (`29/29` total tests: `7` original v1.0 + `10` adapter honesty + `9` v1.1 guardrail/JG regression + `3` strict Draft 2020-12 `jsonschema` tests).
 
 ### Run the full test suite
 
@@ -178,7 +186,7 @@ python -m unittest discover -s tests -v
 python -m otc_contracts.adapters
 ```
 
-This prints both paths side-by-side:
+This outputs both paths side-by-side:
 1. **`unvalidated_rule_guardrail` (`NOT_VALIDATED`):** Confirms an unvalidated draft rule resolves to `applicability: UNCONFIRMED`, `evaluation: BLOCKED`, `decision: NON_EVALUE`.
 2. **`synthetic_simulation_pilot` (`SIMULATION_FIXTURE`, `simulation_mode: true`):** Hashes raw document fixture bytes, anchors the origin claim to `DOC-DOC-EXPORTER-DECL` (never borrowing `DOC-DOC-PHYTO`), requires explicit policy assessment rather than equating presence with sufficiency, records the missing AfCFTA Certificate of Origin as `NOT_PROVIDED` → `INDETERMINE`, and computes `JG = 0.5` (`1/2`) against `INDEPENDENT_DZ_SN_REFERENCE`.
 
@@ -192,18 +200,16 @@ sha256sum -c SHA256SUMS.txt
 
 ## 9. Lineage & Upstream Proof-of-Concept Repositories
 
-Open Trade Commons synthesizes architectural primitives validated across six prior research and engineering prototypes:
+For the full breakdown of open Apache-2.0 / CC BY 4.0 primitives versus strictly decoupled commercial/private upstream systems (*Meridiens.co*, *Atlas Corr*, `meridian-tariff-shield`, `dzair_teranga_app`), see [`docs/COMPONENT_INVENTORY.md`](./docs/COMPONENT_INVENTORY.md).
 
-| Upstream Prototype | Architectural Contribution to Open Trade Commons |
-| :--- | :--- |
-| **`epistemic-engine`** | Multi-source claim validation, provenance chains, and epistemic gating feeding the **Claim Registry** and **`EvidenceLink`** model. |
-| **`dual-reality-engine`** | Empirical epistemic dissociation benchmarks informing the **OTVB** evaluation harness and **Justification Gap ($JG$)** metric. |
-| **`ifc-compliance`** | Deterministic regulatory rule-checking patterns originally built for BIM/IFC compliance, adapted to the **Rule Registry** and **Evaluation Engine**. |
-| **`knowledge-graph-v01`** | Structured ontology and graph traversal primitives for traceable rule dependencies. |
-| **`meridian-tariff-shield`** | Harmonized System (HS) classification and tariff-schedule structures informing the **Applicability Checker**. |
-| **`dzair_teranga_app`** | Field-grounded Algeria–Senegal (`DZ → SN`) agro-food trade document workflows and test fixtures for the **Document Registry**. |
-
-Commercial applications built atop or adjacent to these workflows (e.g., *Meridiens.co*, *Atlas Corr*) remain strictly outside the commons and consume OTC strictly via its public contracts.
+| Upstream Prototype | Classification | Architectural Contribution to Open Trade Commons |
+| :--- | :--- | :--- |
+| **`epistemic-engine`** | Open Research Prototype | Multi-source claim validation, provenance chains, and epistemic gating → **Claim Registry & `EvidenceLink`**. |
+| **`dual-reality-engine`** | Open Research Benchmark | Empirical epistemic dissociation benchmarks → **OTVB & Justification Gap ($JG$)**. |
+| **`ifc-compliance`** | Open Engineering Prototype | Deterministic regulatory rule-checking patterns (BIM/IFC) → **Rule Registry & Evaluation Engine**. |
+| **`knowledge-graph-v01`** | Open Research Prototype | Structured ontology & graph traversal primitives → **Rule Dependency & Impact Analysis**. |
+| **`meridian-tariff-shield`** | Commercial-Adjacent *(Decoupled)* | Conceptual HS classification & tariff-schedule structures → **`Applicability Checker` design** *(no code imported)*. |
+| **`dzair_teranga_app`** | Field / Product-Adjacent *(Decoupled)* | Field-grounded `DZ → SN` trade document workflow & absence patterns → **synthetic fixtures only** *(no code imported)*. |
 
 ---
 

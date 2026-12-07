@@ -1,13 +1,25 @@
-Spreadsheet runtime warmup failed during python startup
-Traceback (most recent call last):
-  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/patches/warm_spreadsheet_runtime_on_startup.py", line 26, in warm_spreadsheet_runtime_on_startup
-  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 785, in warm_spreadsheet_runtime
-  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 718, in _warm_feature_flows
-  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 509, in _warm_drawing_and_image_flows
-  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/generated/interface/models.py", line 32861, in bring_to_front
-  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/remote.py", line 764, in __call__
-  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/client.py", line 175, in call
-artifact_tool.rpc.client.RemoteError: Element ordering requires an owning element collection.
+test_document_sha256_hashes_raw_bytes_not_metadata (test_adapters.AdapterTests.test_document_sha256_hashes_raw_bytes_not_metadata) ... ok
+test_document_with_filename_requires_raw_bytes (test_adapters.AdapterTests.test_document_with_filename_requires_raw_bytes) ... ok
+test_dz_sn_simulation_pilot_produces_indetermine_and_independent_jg (test_adapters.AdapterTests.test_dz_sn_simulation_pilot_produces_indetermine_and_independent_jg) ... ok
+test_dzair_teranga_missing_file_maps_to_not_provided (test_adapters.AdapterTests.test_dzair_teranga_missing_file_maps_to_not_provided) ... ok
+test_epistemic_claim_without_locator_rejected_by_validator (test_adapters.AdapterTests.test_epistemic_claim_without_locator_rejected_by_validator) ... ok
+test_file_presence_alone_is_not_sufficient (test_adapters.AdapterTests.test_file_presence_alone_is_not_sufficient) ... ok
+test_missing_coo_cannot_be_forced_to_non_conforme (test_adapters.AdapterTests.test_missing_coo_cannot_be_forced_to_non_conforme) ... ok
+test_missing_coo_does_not_borrow_phyto_provenance (test_adapters.AdapterTests.test_missing_coo_does_not_borrow_phyto_provenance) ... ok
+test_simulation_fixture_blocked_when_allow_simulation_false (test_adapters.AdapterTests.test_simulation_fixture_blocked_when_allow_simulation_false) ... ok
+test_unvalidated_rule_yields_unconfirmed_and_non_evalue (test_adapters.AdapterTests.test_unvalidated_rule_yields_unconfirmed_and_non_evalue) ... ok
+test_additional_properties_rejected_by_strict_schema (test_v1_1_guardrails.Draft202012SchemaTests.test_additional_properties_rejected_by_strict_schema) ... ok
+test_all_nine_schemas_are_valid_draft_2020_12 (test_v1_1_guardrails.Draft202012SchemaTests.test_all_nine_schemas_are_valid_draft_2020_12) ... ok
+test_both_adapter_paths_pass_strict_draft_2020_12_validation (test_v1_1_guardrails.Draft202012SchemaTests.test_both_adapter_paths_pass_strict_draft_2020_12_validation) ... ok
+test_conforme_accepted_with_determinative_sufficient_supports (test_v1_1_guardrails.GuardrailRegressionTests.test_conforme_accepted_with_determinative_sufficient_supports) ... ok
+test_conforme_rejected_on_contradictory_evidence (test_v1_1_guardrails.GuardrailRegressionTests.test_conforme_rejected_on_contradictory_evidence) ... ok
+test_conforme_rejected_on_empty_evidence_links (test_v1_1_guardrails.GuardrailRegressionTests.test_conforme_rejected_on_empty_evidence_links) ... ok
+test_conforme_rejected_when_no_determinative_links (test_v1_1_guardrails.GuardrailRegressionTests.test_conforme_rejected_when_no_determinative_links) ... ok
+test_jg_anonymous_rows_remain_distinct (test_v1_1_guardrails.GuardrailRegressionTests.test_jg_anonymous_rows_remain_distinct) ... ok
+test_jg_conflicting_duplicate_claim_id_fails_closed_false (test_v1_1_guardrails.GuardrailRegressionTests.test_jg_conflicting_duplicate_claim_id_fails_closed_false) ... ok
+test_jg_deduplicates_repeated_claim_ids (test_v1_1_guardrails.GuardrailRegressionTests.test_jg_deduplicates_repeated_claim_ids) ... ok
+test_non_conforme_accepted_with_determinative_contradicting_proof (test_v1_1_guardrails.GuardrailRegressionTests.test_non_conforme_accepted_with_determinative_contradicting_proof) ... ok
+test_non_conforme_rejected_without_breach_evidence (test_v1_1_guardrails.GuardrailRegressionTests.test_non_conforme_rejected_without_breach_evidence) ... ok
 test_conforme_requires_applicability (test_validation.Tests.test_conforme_requires_applicability) ... ok
 test_evidence_link_requires_existing_objects (test_validation.Tests.test_evidence_link_requires_existing_objects) ... ok
 test_extracted_claim_requires_locator (test_validation.Tests.test_extracted_claim_requires_locator) ... ok
@@ -17,6 +29,6 @@ test_missing_evidence_cannot_prove_noncompliance (test_validation.Tests.test_mis
 test_rule_requires_source (test_validation.Tests.test_rule_requires_source) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.001s
+Ran 29 tests in 0.047s
 
 OK

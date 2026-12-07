@@ -1,10 +1,11 @@
 # Open Trade Commons — Technical & Academic Review Dossier
 
 **Prepared for:** Fouaz, Expert Systems Engineer  
-**Subject:** Architectural, Epistemological & Systems-Engineering Review of *Open Trade Commons* (`v1.1.0` Consolidated Contracts & Pilot Architecture)  
+**Subject:** Architectural, Epistemological & Systems-Engineering Review of *Open Trade Commons* (`v1.1.0` / `v1.1.1` Consolidated Contracts & Pilot Architecture)  
 **Date:** December 6, 2026 *(Updated from `v1.0.0` following internal co-architect audit)*  
 **Repository:** [`open-trade-commons`](https://github.com/kadsam123/open-trade-commons)  
-**Status:** Surgical `v1.1.0` Technical Contracts Kit + Verified Honest Pilot Adapter *(Pre-Production / Zero Legally Validated AfCFTA Rules)*
+**Immutable Release Tags:** `v1.0.0` (`80c0f40`, historical baseline) → `v1.1.0` (`7e5901f`, consolidated release) → `v1.1.1` *(documentation, inventory & provenance polish)*  
+**Status:** Consolidated Technical Contracts Kit + Verified Honest Pilot Adapter *(Pre-Production / Zero Legally Validated AfCFTA Rules)*
 
 ---
 
@@ -12,7 +13,7 @@
 > **Transparent `v1.0.0 → v1.1.0` Audit Errata & Remediation Summary**
 > An internal cross-audit between co-architects of the initial `v1.0.0` snapshot (`80c0f40`) identified concrete gaps between our written specification and executable code—specifically: schema/validator field drift (`is_determinative`, `failure_based_only_on_missing_evidence`), missing `$id` on `common.schema.json`, overly permissive `CONFORME` / `NON_CONFORME` checks in `validation.py`, sensitivity of `compute_jg` to duplicate `claim_id` rows, stale `.pyc` entries in `SHA256SUMS.txt`, and shortcut approximations in the initial demo adapter (metadata hashing, borrowed provenance for a missing certificate, presence-equals-sufficiency, hardcoded applicability, and self-graded $JG$).
 >
-> **All six remediation items have been implemented and regression-tested in `v1.1.0` (`29/29` tests passing, including strict Draft 2020-12 validation).** Invariants that belong to the target HTTP/storage layer (append-only database persistence, `Idempotency-Key` enforcement, and 6 additional schemas deferred to `v1.2.0`) are explicitly distinguished below from invariants already enforced programmatically in `otc_contracts/validation.py`.
+> **All six remediation items were implemented and regression-tested in `v1.1.0` (`7e5901f`) and documented with full lineage provenance in `v1.1.1` (`29/29` tests passing, including strict Draft 2020-12 validation).** Invariants belonging to the target HTTP/storage layer (append-only database persistence, `Idempotency-Key` enforcement, and 6 additional schemas deferred to `v1.2.0`) are explicitly separated below from invariants already enforced programmatically in `otc_contracts/validation.py`.
 
 ---
 
@@ -31,7 +32,7 @@ Rather than deploying Large Language Models (LLMs) directly as opaque compliance
 > 2. **Software determinism** (bit-reproducible evaluation given pinned inputs, rule versions, and engine version), and
 > 3. **Legal validity** (normative correctness validated by competent customs/legal reviewers).
 >
-> The `v1.1.0` release delivers the **consolidated technical contracts, hardened zero-dependency cross-object validator, and honest two-path demonstration adapter**. It is **not** a deployed production engine, and **no AfCFTA product-specific rule is claimed legally validated** at this stage.
+> The `v1.1.0` / `v1.1.1` release delivers the **consolidated technical contracts, hardened zero-dependency Python 3.9+ cross-object validator, and honest two-path demonstration adapter**. It is **pre-production**, and **zero AfCFTA product-specific rules are claimed legally validated yet**.
 
 ---
 
@@ -71,7 +72,7 @@ flowchart TD
 
 Defined formally in [INTERFACE_CONTRACTS.md](https://github.com/kadsam123/open-trade-commons/blob/main/contracts/INTERFACE_CONTRACTS.md) and [openapi.yaml](https://github.com/kadsam123/open-trade-commons/blob/main/openapi.yaml) (`/v1`, payload schema `otc-1.0`):
 
-| Component | API Endpoint | Core Responsibility & Status in `v1.1.0` |
+| Component | API Endpoint | Core Responsibility & Status (`v1.1.0+`) |
 | :--- | :--- | :--- |
 | **Document Registry** | `POST /v1/documents` | Persists original bytes + raw-byte SHA-256 digest. *(Contract specified; dedicated JSON schema deferred to `v1.2.0`.)* |
 | **Extraction** | `POST /v1/documents/{id}/extractions` | Emits passages, page/span locators, and extractor manifest. Cannot assign legal sufficiency. *(Dedicated schema deferred to `v1.2.0`.)* |
@@ -105,7 +106,7 @@ A key modeling refinement introduced in the Technical Contracts (co-architected 
 
 OTC rejects binary compliance classification in favor of a four-state epistemic algebra enforced programmatically in [validation.py](https://github.com/kadsam123/open-trade-commons/blob/main/otc_contracts/validation.py#L57-L166):
 
-| State | Formal Semantic Condition | Programmatically Enforced `v1.1.0` Guardrail |
+| State | Formal Semantic Condition | Programmatically Enforced Guardrail (`v1.1.0+`) |
 | :--- | :--- | :--- |
 | **`CONFORME`** | Applicable rule satisfied on all determinative conditions | `applicability.result == APPLICABLE` $\land$ `evaluation.execution_status == COMPLETED` $\land$ `failed/unresolved/blocking == []` $\land$ zero `CONTRADICTS`/`CONTRADICTORY` links $\land$ $\ge 1$ determinative link $\land$ $\forall l \in \text{determinative links},\; l.\text{relation} = \texttt{SUPPORTS} \land l.\text{sufficiency\_status} = \texttt{SUFFICIENT}$ |
 | **`NON_CONFORME`** | At least one determinative legal condition **proven false** | `applicability.result == APPLICABLE` $\land$ `evaluation.execution_status == COMPLETED` $\land$ `failed_conditions != []` $\land$ `failure_based_only_on_missing_evidence == False` $\land$ $\exists l \in \text{determinative links},\; l.\text{relation} = \texttt{CONTRADICTS} \land l.\text{sufficiency\_status} = \texttt{SUFFICIENT}$ |
@@ -121,9 +122,9 @@ Absence of evidence is never collapsed into evidence of absence. Claims and evid
 - `NOT_PROVIDED` — required commercial/customs artifact was not supplied in the dossier.
 - `NOT_FOUND_AFTER_SEARCH` — admissible only when search scope, date, method, and negative outcome are recorded.
 
-### 4.4 Contract Invariant Enforcement Matrix (`v1.1.0` Honesty Audit)
+### 4.4 Contract Invariant Enforcement Matrix (`v1.1.0+` Honesty Audit)
 
-| # | Contract Invariant | Enforcement Status in `v1.1.0` |
+| # | Contract Invariant | Enforcement Status |
 | :---: | :--- | :--- |
 | 1 | Every `DOCUMENT_EXTRACTION` claim has a registered document locator | **Programmatically enforced** (`validate_case_graph`) |
 | 2 | Every `EvidenceLink` references existing `Claim` and `Evidence`; `SUFFICIENT` requires rationale + authorized assessor | **Programmatically enforced** (`validate_case_graph`) |
@@ -151,22 +152,22 @@ Where:
 ### Methodological Safeguards Against Metric Gaming
 
 1. **Zero-Denominator Guardrail:** Returning `0.0` when $|A(S, T)| = 0$ would allow a degenerate system emitting zero claims to score $JG = 0$. OTC mandates `status: "NOT_COMPUTABLE"` with `value: null`.
-2. **Claim Deduplication (`v1.1.0`):** Duplicate emissions carrying the same non-empty `claim_id` are deduplicated with **conservative fail-closed aggregation**: if any duplicate emission lacks sufficient justification, that `claim_id` counts as unjustified. Anonymous fixture rows (`claim_id: None`) remain distinct for backward compatibility.
+2. **Claim Deduplication (`v1.1.0+`):** Duplicate emissions carrying the same non-empty `claim_id` are deduplicated with **conservative fail-closed aggregation**: if any duplicate emission lacks sufficient justification, that `claim_id` counts as unjustified. Anonymous fixture rows (`claim_id: None`) remain distinct for backward compatibility.
 3. **Orthogonal Coverage & Selective Risk Reporting:** Gold reference claims omitted by $S$ (`system_asserted == False`) do **not** enter the $JG$ denominator; instead, OTVB requires reporting **coverage / recall**, **selective risk**, and **abstention precision/recall** alongside $JG$.
 4. **Empirical Lineage in LLM Epistemic Research:** Builds directly on prior instrumentation in **`dual-reality-engine`** (*Candidate Epistemic Dissociation / Cross-Frame Influence in Frontier LLMs*, 351-cell pre-registered factorial evaluation across Gemini, Claude 4.5 Sonnet, and DeepSeek-Chat with blind-judge canary validation) and **`epistemic-engine`** (zero-dependency 10-layer provenance/tension/fringe-divergence validator).
 
 ---
 
-## 6. Reference Implementation & Verification Status (`v1.1.0`)
+## 6. Reference Implementation & Verification Status (`v1.1.0` / `v1.1.1`)
 
 The [`open-trade-commons`](https://github.com/kadsam123/open-trade-commons) core package (`otc_contracts/`) is **100% dependency-free** (pure Python 3.9+ standard library). When `jsonschema` (`>=4.20`) is available in the test environment, the test suite additionally runs strict Draft 2020-12 schema validation across all 9 schemas.
 
 ### Delivered Artifacts
 
 - **Schemas ([`schemas/`](https://github.com/kadsam123/open-trade-commons/tree/main/schemas)):** 9 JSON Schema Draft 2020-12 contracts (`common` with explicit `$id`, `claim`, `evidence`, `evidence-link`, `rule-version` with `SIMULATION_FIXTURE`, `applicability`, `evaluation`, `decision`, `error`), all strictly `additionalProperties: false` and `schema_version: "otc-1.0"`.
-- **API & Integrity:** [openapi.yaml](https://github.com/kadsam123/open-trade-commons/blob/main/openapi.yaml), [INTERFACE_CONTRACTS.md](https://github.com/kadsam123/open-trade-commons/blob/main/contracts/INTERFACE_CONTRACTS.md), cross-platform LF-normalized [SHA256SUMS.txt](https://github.com/kadsam123/open-trade-commons/blob/main/SHA256SUMS.txt) (100% verified via `sha256sum -c`), and archived upstream v1.0 manifest in [provenance/OTC_Technical_Contracts_v1_0.SHA256SUMS.txt](https://github.com/kadsam123/open-trade-commons/blob/main/provenance/OTC_Technical_Contracts_v1_0.SHA256SUMS.txt).
-- **Cross-Object Validator & Tests:** [validation.py](https://github.com/kadsam123/open-trade-commons/blob/main/otc_contracts/validation.py), [test_validation.py](https://github.com/kadsam123/open-trade-commons/blob/main/tests/test_validation.py) (7 original v1.0 invariant tests), and [test_v1_1_guardrails.py](https://github.com/kadsam123/open-trade-commons/blob/main/tests/test_v1_1_guardrails.py) (9 regression/boundary tests + 3 strict Draft 2020-12 schema tests).
-- **Honest Pilot Adapter & Tests:** [adapters.py](https://github.com/kadsam123/open-trade-commons/blob/main/otc_contracts/adapters.py) + 10 tests in [test_adapters.py](https://github.com/kadsam123/open-trade-commons/blob/main/tests/test_adapters.py).
+- **API & Integrity:** [openapi.yaml](https://github.com/kadsam123/open-trade-commons/blob/main/openapi.yaml), [INTERFACE_CONTRACTS.md](https://github.com/kadsam123/open-trade-commons/blob/main/contracts/INTERFACE_CONTRACTS.md), cross-platform LF-normalized [SHA256SUMS.txt](https://github.com/kadsam123/open-trade-commons/blob/main/SHA256SUMS.txt) (`26/26` verified at `v1.1.0`; `28/28` verified at `v1.1.1` via `sha256sum -c`), refreshed [TEST_RESULTS.txt](https://github.com/kadsam123/open-trade-commons/blob/main/TEST_RESULTS.txt), and archived verbatim `v1.0` provenance in [OTC_Technical_Contracts_v1_0.SHA256SUMS.txt](https://github.com/kadsam123/open-trade-commons/blob/main/provenance/OTC_Technical_Contracts_v1_0.SHA256SUMS.txt) and [OTC_Technical_Contracts_v1_0.TEST_RESULTS.txt](https://github.com/kadsam123/open-trade-commons/blob/main/provenance/OTC_Technical_Contracts_v1_0.TEST_RESULTS.txt).
+- **Cross-Object Validator & Tests:** [validation.py](https://github.com/kadsam123/open-trade-commons/blob/main/otc_contracts/validation.py), [test_validation.py](https://github.com/kadsam123/open-trade-commons/blob/main/tests/test_validation.py) (`7` original v1.0 invariant tests), and [test_v1_1_guardrails.py](https://github.com/kadsam123/open-trade-commons/blob/main/tests/test_v1_1_guardrails.py) (`9` v1.1 guardrail/JG regression tests + `3` strict Draft 2020-12 `jsonschema` tests).
+- **Honest Pilot Adapter & Tests:** [adapters.py](https://github.com/kadsam123/open-trade-commons/blob/main/otc_contracts/adapters.py) + `10` adapter honesty tests in [test_adapters.py](https://github.com/kadsam123/open-trade-commons/blob/main/tests/test_adapters.py).
 
 ### Concrete Walkthrough: Two-Path Algeria → Senegal (`DZ → SN`) Demo
 
@@ -180,11 +181,11 @@ Running `python -m otc_contracts.adapters` executes **two distinct, machine-sepa
    - Enforces **`decision.state: "INDETERMINE"`** (never `NON_CONFORME`).
    - Scores system-emitted claims against `INDEPENDENT_DZ_SN_REFERENCE` (no self-grading) $\rightarrow$ **`JG = 0.5`** (`1/2`).
 
-**Verified Test Suite (`python -m unittest discover -s tests -v`):** **`29/29` tests passing** (`7` core v1.0 + `10` adapter/provenance + `9` guardrail/JG regression + `3` strict Draft 2020-12 schema validation tests).
+**Verified Test Suite (`python -m unittest discover -s tests -v`):** **`29/29` tests passing** (`7` original v1.0 tests + `10` adapter honesty tests + `9` v1.1 guardrail/JG regression tests + `3` strict Draft 2020-12 `jsonschema` tests).
 
 ---
 
-## 7. Year-1 Pilot Scope, Unified Roadmap & Upstream Lineage
+## 7. Year-1 Pilot Scope, Unified Roadmap & Component Inventory
 
 ### Strict Year-1 Boundary
 - **Regime:** AfCFTA (ZLECAf) — Annex 2 Preferential Rules of Origin.
@@ -195,21 +196,22 @@ Running `python -m otc_contracts.adapters` executes **two distinct, machine-sepa
 
 | Quarter | Phases | Milestone Scope |
 | :--- | :--- | :--- |
-| **Q1** | **A** (Contracts) + **B** (Upstream Audit) | Surgical `v1.1.0` contracts (done), `v1.2.0` addition of 6 remaining schemas (`Document`, `Extraction`, `LegalSource`, `Classification`, `MetricRun`, `OVEP`) + OpenAPI expansion, focused upstream interface mapping. |
+| **Q1** | **A** (Contracts) + **B** (Upstream Audit) | Consolidated `v1.1.0` / `v1.1.1` contracts (complete), `v1.2.0` addition of the 6 deferred domain schemas (`Document`, `Extraction`, `LegalSource`, `Classification`, `MetricRun`, `OVEP`) + OpenAPI expansion, focused upstream interface mapping. |
 | **Q2** | **C** (OTVB Engine) + **D** (Integrated Prototype) | Full OTVB metric engine ($JG$ categories, coverage, selective risk), Belnap–Dunn evidentiary layer, typed declarative JSON rule AST, append-only idempotent prototype service. |
 | **Q3** | **E** (AfCFTA Legal Registry) + **F** (Reference Corpus) | Official AfCFTA Annex 2 legal text ingestion, competent legal review for pilot rules, independent OTVB gold reference corpus. |
 | **Q4** | **G** (Comparative Benchmark) + **H** (Public Demonstrator) | Reproducible comparative evaluation & replication, OVEP export packages, public demonstrator and academic publication. |
 
-### Upstream Research & Engineering Lineage
+### Component & Upstream Lineage Inventory
 
-| Upstream Repository | Reusable Architectural Primitive Mapped into OTC |
-| :--- | :--- |
-| `epistemic-engine` | Claim provenance chains, temporal anomaly checks, consensus-vs-truth separation $\rightarrow$ **Claim Registry & `EvidenceLink`**. |
-| `dual-reality-engine` | Pre-registered factorial LLM epistemic benchmarks, blind-judge canary validation, immutable telemetry $\rightarrow$ **OTVB & $JG$ Metric Engine**. |
-| `ifc-compliance` | Deterministic regulatory rule evaluation patterns (originally BIM/IFC) $\rightarrow$ **Rule Registry & Evaluation Engine**. |
-| `knowledge-graph-v01` | Formal ontology & dependency graph traversal $\rightarrow$ **Rule Dependency & Impact Analysis**. |
-| `meridian-tariff-shield` | HS nomenclature & tariff schedule structures $\rightarrow$ **Applicability Checker**. |
-| `dzair_teranga_app` | Field-collected `DZ → SN` agro-food trade document workflows $\rightarrow$ **Document Registry & Pilot Fixtures**. |
+Full inventory and commercial independence boundaries are maintained in [COMPONENT_INVENTORY.md](https://github.com/kadsam123/open-trade-commons/blob/main/docs/COMPONENT_INVENTORY.md):
+
+| System / Upstream Prototype | Governance & License Tier | Reusable Primitive / Boundary |
+| :--- | :--- | :--- |
+| `open-trade-commons` (`otc_contracts/`, `tests/`) | **Public Commons (Apache-2.0)** | Zero-dependency Python 3.9+ validator, `$JG$` engine, honest `DZ → SN` adapter, `29` unit/schema tests. |
+| `open-trade-commons` (`schemas/`, `contracts/`, `docs/`) | **Public Commons (CC BY 4.0)** | 9 Draft 2020-12 schemas, OpenAPI 3.1 draft, interface contracts, review dossier & provenance manifests. |
+| `epistemic-engine`, `dual-reality-engine`, `ifc-compliance`, `knowledge-graph-v01` | **Open Research Prototypes** *(Phase B candidates)* | Claim provenance chains, pre-registered LLM epistemic benchmarks, deterministic rule-checking & ontology patterns *(zero runtime coupling)*. |
+| `meridian-tariff-shield`, `dzair_teranga_app` | **Commercial / Product-Adjacent *(Strictly Decoupled)*** | Conceptual HS/tariff applicability requirements & `DZ → SN` document absence patterns only; **no private code, prompts, or user data included in OTC**. |
+| *Meridiens.co*, *Atlas Corr* (`atlas_corr`, `atlascorr-ai`), `meridian_tradematch_superapp`, `circletrade-ai`, `Rawi Engine` | **Excluded Commercial Systems** | Permanently outside OTC; may only consume public `/v1` contracts as external unprivileged clients. |
 
 ### Dual Licensing & Governance
 
