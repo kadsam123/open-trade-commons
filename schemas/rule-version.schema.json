@@ -68,7 +68,8 @@
         "VALIDATED_BY_COMPETENT_REVIEWER",
         "PENDING_REVIEW",
         "DISPUTED",
-        "NOT_VALIDATED"
+        "NOT_VALIDATED",
+        "SIMULATION_FIXTURE"
       ]
     },
     "rule_hash": {

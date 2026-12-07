@@ -1,12 +1,16 @@
+import hashlib
 import json
 import pathlib
 import re
 import unittest
 
 from otc_contracts.adapters import (
+    FIXTURE_DOCUMENT_BYTES,
     adapt_dzair_teranga_document,
     adapt_epistemic_engine_claim,
+    build_default_dz_sn_inputs,
     evaluate_dz_sn_pilot_demo,
+    evaluate_dz_sn_unvalidated_rule_demo,
 )
 from otc_contracts.validation import ContractError, validate_case_graph, validate_decision
 
@@ -40,6 +44,42 @@ def _assert_matches_schema_contract(tc: unittest.TestCase, obj: dict, schema_fil
 
 
 class AdapterTests(unittest.TestCase):
+    def test_document_sha256_hashes_raw_bytes_not_metadata(self):
+        raw_phyto_a = {
+            "id": "doc-phyto",
+            "name": "Phytosanitary Certificate",
+            "issuer": "Ministry of Agriculture (DZ)",
+            "filename": "doc-phyto_phytosanitary.pdf",
+        }
+        raw_phyto_b = {
+            **raw_phyto_a,
+            "issuer": "Different Metadata Label",
+        }
+        payload = FIXTURE_DOCUMENT_BYTES["doc-phyto"]
+        expected = f"sha256:{hashlib.sha256(payload).hexdigest()}"
+
+        doc_a, evd_a = adapt_dzair_teranga_document(raw_phyto_a, case_id="CASE-DZSN-001", raw_bytes=payload)
+        doc_b, _ = adapt_dzair_teranga_document(raw_phyto_b, case_id="CASE-DZSN-001", raw_bytes=payload)
+        doc_mutated, _ = adapt_dzair_teranga_document(
+            raw_phyto_a, case_id="CASE-DZSN-001", raw_bytes=payload + b"\n"
+        )
+
+        self.assertEqual(doc_a["sha256"], expected)
+        self.assertEqual(doc_a["sha256"], doc_b["sha256"])
+        self.assertNotEqual(doc_a["sha256"], doc_mutated["sha256"])
+        self.assertEqual(evd_a["evidence_status"], "OBSERVED")
+        _assert_matches_schema_contract(self, evd_a, "evidence.schema.json")
+
+    def test_document_with_filename_requires_raw_bytes(self):
+        raw_phyto = {
+            "id": "doc-phyto",
+            "name": "Phytosanitary Certificate",
+            "issuer": "Ministry of Agriculture (DZ)",
+            "filename": "doc-phyto_phytosanitary.pdf",
+        }
+        with self.assertRaisesRegex(ContractError, "DOC_HASH_MISSING"):
+            adapt_dzair_teranga_document(raw_phyto, case_id="CASE-DZSN-001", raw_bytes=None)
+
     def test_dzair_teranga_missing_file_maps_to_not_provided(self):
         raw_coo = {
             "id": "doc-coo",
@@ -56,6 +96,50 @@ class AdapterTests(unittest.TestCase):
         self.assertIsNone(evd["source_document_id"])
         _assert_matches_schema_contract(self, evd, "evidence.schema.json")
 
+    def test_missing_coo_does_not_borrow_phyto_provenance(self):
+        result = evaluate_dz_sn_pilot_demo(allow_simulation=True)
+        claims_by_id = {c["claim_id"]: c for c in result["case_graph"]["claims"]}
+        origin_claim = claims_by_id["CLM-DZSN-ORIGIN-002"]
+        self.assertEqual(origin_claim["source_locations"][0]["document_id"], "DOC-DOC-EXPORTER-DECL")
+        self.assertNotEqual(origin_claim["source_locations"][0]["document_id"], "DOC-DOC-PHYTO")
+
+        # Pointing a claim's provenance to a missing document must raise CLAIM_DOCUMENT_UNKNOWN
+        docs, doc_bytes, claims, assessments = build_default_dz_sn_inputs()
+        bad_claims = [claims[0], {**claims[1], "source_doc_raw_id": "doc-coo"}]
+        with self.assertRaisesRegex(ContractError, "CLAIM_DOCUMENT_UNKNOWN"):
+            evaluate_dz_sn_pilot_demo(
+                allow_simulation=True,
+                dzair_docs=docs,
+                document_bytes=doc_bytes,
+                epistemic_claims=bad_claims,
+                policy_assessments=assessments,
+            )
+
+    def test_file_presence_alone_is_not_sufficient(self):
+        # Empty policy_assessments: doc-phyto is OBSERVED but NOT assessed -> must remain NOT_ASSESSED
+        result = evaluate_dz_sn_pilot_demo(allow_simulation=True, policy_assessments={})
+        links_by_claim = {lnk["claim_id"]: lnk for lnk in result["case_graph"]["evidence_links"]}
+        self.assertEqual(links_by_claim["CLM-DZSN-PHYTO-001"]["sufficiency_status"], "NOT_ASSESSED")
+        self.assertEqual(links_by_claim["CLM-DZSN-PHYTO-001"]["assessor_type"], "UNASSESSED")
+        self.assertEqual(result["decision"]["state"], "INDETERMINE")
+        self.assertEqual(len(result["decision"]["unresolved_conditions"]), 2)
+
+    def test_unvalidated_rule_yields_unconfirmed_and_non_evalue(self):
+        result = evaluate_dz_sn_unvalidated_rule_demo()
+        self.assertFalse(result["simulation_mode"])
+        self.assertEqual(result["case_graph"]["rule_version"]["legal_validation_status"], "NOT_VALIDATED")
+        self.assertEqual(result["applicability"]["result"], "UNCONFIRMED")
+        self.assertEqual(result["evaluation"]["execution_status"], "BLOCKED")
+        self.assertEqual(result["decision"]["state"], "NON_EVALUE")
+        self.assertTrue(result["decision"]["human_review_required"])
+
+    def test_simulation_fixture_blocked_when_allow_simulation_false(self):
+        result = evaluate_dz_sn_pilot_demo(allow_simulation=False)
+        self.assertFalse(result["simulation_mode"])
+        self.assertEqual(result["applicability"]["result"], "UNCONFIRMED")
+        self.assertEqual(result["evaluation"]["execution_status"], "BLOCKED")
+        self.assertEqual(result["decision"]["state"], "NON_EVALUE")
+
     def test_epistemic_claim_without_locator_rejected_by_validator(self):
         claim = adapt_epistemic_engine_claim(
             raw_claim={"claim_id": "G-0001", "content": "Unanchored claim", "confidence": 0.91},
@@ -65,11 +149,14 @@ class AdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(ContractError, "CLAIM_PROVENANCE_MISSING"):
             validate_case_graph({"documents": [], "claims": [claim]})
 
-    def test_dz_sn_pilot_demo_produces_indetermine_and_jg(self):
-        result = evaluate_dz_sn_pilot_demo()
+    def test_dz_sn_simulation_pilot_produces_indetermine_and_independent_jg(self):
+        result = evaluate_dz_sn_pilot_demo(allow_simulation=True)
 
+        self.assertTrue(result["simulation_mode"])
+        self.assertEqual(result["case_graph"]["rule_version"]["legal_validation_status"], "SIMULATION_FIXTURE")
         self.assertEqual(result["applicability"]["export_country"], "DZ")
         self.assertEqual(result["applicability"]["import_country"], "SN")
+        self.assertEqual(result["applicability"]["result"], "APPLICABLE")
         self.assertEqual(result["decision"]["state"], "INDETERMINE")
         self.assertEqual(result["decision"]["failed_conditions"], [])
         self.assertEqual(len(result["decision"]["unresolved_conditions"]), 1)
@@ -81,7 +168,14 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(jg["denominator"], 2)
         self.assertAlmostEqual(jg["value"], 0.5)
 
-        # Verify every contract object conforms to its JSON Schema v1.0 contract
+        # Verify JG is computed strictly from the independent reference table (not self-graded)
+        alt_ref = {
+            "CLM-DZSN-PHYTO-001": {"reference_evaluable": True, "justification_sufficient": False},
+            "CLM-DZSN-ORIGIN-002": {"reference_evaluable": True, "justification_sufficient": False},
+        }
+        alt_result = evaluate_dz_sn_pilot_demo(allow_simulation=True, reference_table=alt_ref)
+        self.assertAlmostEqual(alt_result["justification_gap"]["value"], 1.0)
+
         for claim in result["case_graph"]["claims"]:
             _assert_matches_schema_contract(self, claim, "claim.schema.json")
         for evd in result["case_graph"]["evidence"]:
@@ -94,7 +188,7 @@ class AdapterTests(unittest.TestCase):
         _assert_matches_schema_contract(self, result["decision"], "decision.schema.json")
 
     def test_missing_coo_cannot_be_forced_to_non_conforme(self):
-        result = evaluate_dz_sn_pilot_demo()
+        result = evaluate_dz_sn_pilot_demo(allow_simulation=True)
         forced_non_conforme = {
             **result["decision"],
             "state": "NON_CONFORME",
