@@ -29,7 +29,8 @@ Small and medium exporters across emerging trade corridors are frequently blocke
 
 - **`v1.0.0`** (`80c0f40`): Historical baseline (initial `OTC_Technical_Contracts_v1_0` integration + initial adapter + review dossier).
 - **`v1.1.0`** (`7e5901f`): Consolidated surgical release (schema/validator alignment, hardened decision guardrails, `$JG$` deduplication, honest two-path adapter, `29/29` tests, `26/26` LF-normalized checksums).
-- **`v1.1.1`** *(current)*: Documentation, link-integrity, and provenance polish adding [`docs/COMPONENT_INVENTORY.md`](./docs/COMPONENT_INVENTORY.md), archived `v1.0` test log, refreshed [`TEST_RESULTS.txt`](./TEST_RESULTS.txt), and `28/28` verified LF-normalized checksums in [`SHA256SUMS.txt`](./SHA256SUMS.txt).
+- **`v1.1.1`** (`f1f6f08`): Documentation, link-integrity, and provenance polish adding [`docs/COMPONENT_INVENTORY.md`](./docs/COMPONENT_INVENTORY.md), archived `v1.0` test log, refreshed [`TEST_RESULTS.txt`](./TEST_RESULTS.txt), and `28/28` verified LF-normalized checksums.
+- **`main` *(current evaluator surface)***: Preserves all `v1.1.1` zero-dependency contracts and `29/29` stdlib tests unchanged while adding verified `OTC-H-1.0.3` integrated research prototype milestones ([`docs/RESEARCH_PROTOTYPE_MILESTONES.md`](./docs/RESEARCH_PROTOTYPE_MILESTONES.md)) and `29/29` LF-normalized checksums.
 
 ---
 
@@ -117,7 +118,22 @@ Where:
 
 ---
 
-## 6. Unified Year-1 Roadmap (Q1–Q4 Mapped to Phases A–H)
+## 6. Integrated Research Prototype Milestones (`OTC-H-1.0.3`)
+
+Alongside the zero-dependency `v1.1.1` contract kit runnable directly from this repository, our co-architected **`OTC-H-1.0.3`** integrated research prototype (**Abdelaali Mahrouk** & **Issam Kadri**; verified candidate SHA-256 `2220251a30c4dbb06b2c4ccf4248daf726e8a7135042210b0ac6d93a02dbb20a`) validates the end-to-end **OTC / OTVB / OVEP** architecture in an open, self-contained synthetic setting (zero commercial dependency on *Meridiens.co* or *Atlas Corr*; `226` OpenAPI schema components, `1,911` local `$ref`s, `83` audited HTTP operations, `864` exact recomputations across `1,728` stored observations):
+
+| Local Deterministic Profile (216 synthetic tasks, FR/EN/AR) | Expected Decisions | Justification Gap ($JG$) | Global Coverage | Selective Risk | Required Abstention Recall | Trace Global Correctness |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`B3`** *(Structured intact baseline)* | `216/216` | `0/735` (`0.000`) | `165/216` | `0/165` (`0.000`) | `51/51` | `735/735` |
+| **`B4-UTF8-LOCAL`** *(Raw UTF-8 intact local profile)* | `216/216` | `0/735` (`0.000`) | `165/216` | `0/165` (`0.000`) | `51/51` | `735/735` |
+| **`B5-NO-EXPORTED-PROVENANCE`** *(Strip provenance ablation)* | `216/216` | **`735/735` (`1.000`)** | `165/216` | `0/165` (`0.000`) | `51/51` | **`0/735`** |
+| **`B5-NO-QUALIFICATION`** *(Strip qualification ablation)* | `51/216` | **`447/768` (`0.582`)** | **`0/216`** | `NOT_COMPUTABLE` | `51/51` | `321/768` |
+
+> **Explicit Boundaries:** The four profiles are local deterministic reference/ablation configurations—**not** four LLMs (`external_runs = 0`). The prototype uses synthetic rules and synthetic documents (`0` activated AfCFTA legal rules, `0` admitted real customs cases, `0` independent human annotations). See [`docs/RESEARCH_PROTOTYPE_MILESTONES.md`](./docs/RESEARCH_PROTOTYPE_MILESTONES.md) for the complete verification report.
+
+---
+
+## 7. Unified Year-1 Roadmap (Q1–Q4 Mapped to Phases A–H)
 
 | Quarter | Integrated Phases | Key Deliverables |
 | :--- | :--- | :--- |
@@ -128,7 +144,7 @@ Where:
 
 ---
 
-## 7. Repository Structure
+## 8. Repository Structure
 
 ```text
 open-trade-commons/
@@ -137,7 +153,7 @@ open-trade-commons/
 ├── DATA_LICENSE.md                                  # CC-BY 4.0 license for schemas, specs & benchmarks
 ├── .gitattributes                                   # Cross-platform LF normalization for checksums
 ├── openapi.yaml                                     # OpenAPI 3.1 draft specification (/v1)
-├── SHA256SUMS.txt                                   # Cross-platform SHA-256 manifest (28/28 OK)
+├── SHA256SUMS.txt                                   # Cross-platform SHA-256 manifest (29/29 OK)
 ├── TEST_RESULTS.txt                                 # Latest verified unittest output (29/29 OK)
 ├── OTC_Technical_Contracts_v1.0.docx                # Normative v1.0 reference specification
 ├── provenance/
@@ -145,7 +161,8 @@ open-trade-commons/
 │   └── OTC_Technical_Contracts_v1_0.TEST_RESULTS.txt# Verbatim upstream v1.0 test log
 ├── docs/
 │   ├── TECHNICAL_REVIEW_DOSSIER.md                  # Academic & systems-engineering review dossier
-│   └── COMPONENT_INVENTORY.md                       # Open vs. private/commercial lineage inventory
+│   ├── COMPONENT_INVENTORY.md                       # Open vs. private/commercial lineage inventory
+│   └── RESEARCH_PROTOTYPE_MILESTONES.md             # OTC-H-1.0.3 verification & 4-profile ablation brief
 ├── contracts/
 │   └── INTERFACE_CONTRACTS.md                       # Component contracts, invariants, error envelope
 ├── schemas/                                         # 9 JSON Schema Draft 2020-12 definitions (otc-1.0)
@@ -170,7 +187,7 @@ open-trade-commons/
 
 ---
 
-## 8. Quickstart & Local Verification
+## 9. Quickstart & Local Verification
 
 The core library (`otc_contracts/`) requires **zero external dependencies** — only Python 3.9+ standard library. When `jsonschema` (`>=4.20`) is installed in the test environment, the test suite automatically executes 3 additional strict JSON Schema Draft 2020-12 validation tests across all 9 schemas (`29/29` total tests: `7` original v1.0 + `10` adapter honesty + `9` v1.1 guardrail/JG regression + `3` strict Draft 2020-12 `jsonschema` tests).
 
@@ -198,7 +215,7 @@ sha256sum -c SHA256SUMS.txt
 
 ---
 
-## 9. Lineage & Upstream Proof-of-Concept Repositories
+## 10. Lineage & Upstream Proof-of-Concept Repositories
 
 For the full breakdown of open Apache-2.0 / CC BY 4.0 primitives versus strictly decoupled commercial/private upstream systems (*Meridiens.co*, *Atlas Corr*, `meridian-tariff-shield`, `dzair_teranga_app`), see [`docs/COMPONENT_INVENTORY.md`](./docs/COMPONENT_INVENTORY.md).
 
@@ -213,8 +230,9 @@ For the full breakdown of open Apache-2.0 / CC BY 4.0 primitives versus strictly
 
 ---
 
-## 10. Licensing & Governance
+## 11. Licensing, Attribution & Governance
 
+- **Joint Co-Architecture Attribution:** **Abdelaali Mahrouk** (scientific co-architecture, OTVB, decision logic, Justification Gap, technical contracts & validation design) and **Issam Kadri** (systems architecture, initial repository integration & publication, legacy documentary pilot & tests, upstream component mapping, `v1.1.x` targeted corrections & documentation).
 - **Source Code** (`otc_contracts/`, `tests/`): Licensed under the **Apache License, Version 2.0** — see [LICENSE](./LICENSE).
 - **Schemas, Specifications, Interface Contracts & Benchmarks** (`schemas/`, `contracts/`, `openapi.yaml`, `OTC_Technical_Contracts_v1.0.docx`, `docs/`): Licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** — see [DATA_LICENSE.md](./DATA_LICENSE.md).
 
