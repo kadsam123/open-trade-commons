@@ -8,6 +8,15 @@ __pycache__/
 venv/
 env/
 
+# Environment secrets, local databases, and private notes
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+notes/
+*.private.md
+
 # Test and coverage artifacts
 .pytest_cache/
 .coverage
